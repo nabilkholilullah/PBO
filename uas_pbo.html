@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Perdagangan Beras Digital - Login System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- 1. HALAMAN LOGIN -->
+    <div id="loginSection" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl border border-slate-200 w-full max-w-md space-y-6">
+            <div class="text-center space-y-1">
+                <div class="inline-block p-3 bg-emerald-100 text-emerald-700 rounded-full mb-2">
+                    🌾
+                </div>
+                <h1 class="text-xl font-bold text-slate-800">Sistem Beras Digital</h1>
+                <p class="text-xs text-slate-500">Universitas Darussalam Gontor</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Akun / Peran</label>
+                    <select id="loginRole" class="w-full p-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <option value="Petani">🌾 Petani (Pak Ahmad)</option>
+                        <option value="Pedagang">🏪 Pedagang (Toko Makmur)</option>
+                        <option value="Konsumen">🛒 Konsumen (Budi)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi</label>
+                    <input type="password" id="loginPassword" required placeholder="Masukkan kata sandi (default: 123)" class="w-full p-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <p class="text-[10px] text-slate-400 mt-1">* Password simulasi untuk semua akun: <b>123</b></p>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-md">
+                    Masuk ke Sistem
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. DASHBOARD UTAMA (Muncul setelah login) -->
+    <div id="dashboardSection" class="hidden min-h-screen flex-col">
+        <!-- Header -->
+        <header class="bg-emerald-800 text-white shadow-md">
+            <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">🌾</span>
+                    <div>
+                        <h1 class="font-bold text-base leading-tight">Perdagangan Beras Digital</h1>
+                        <p class="text-xs text-emerald-200">Portal UNIDA Gontor</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="bg-emerald-900 hover:bg-emerald-950 text-emerald-100 text-xs px-3 py-1.5 rounded-lg border border-emerald-700 font-medium">
+                    🚪 Keluar (Logout)
+                </button>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="max-w-5xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+            
+            <!-- Profil & Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Profile Card -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Profil Pengguna (OOP)</h2>
+                    <div id="profileBox">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Live Status Card -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 md:col-span-2 grid grid-cols-2 gap-4 text-center">
+                    <div class="bg-amber-50 p-3 rounded-lg border border-amber-100">
+                        <p class="text-xs text-amber-700 font-medium">Stok Panen Petani</p>
+                        <p id="statStokPetani" class="text-2xl font-bold text-amber-900 mt-1">0 Kg</p>
+                    </div>
+                    <div class="bg-teal-50 p-3 rounded-lg border border-teal-100">
+                        <p class="text-xs text-teal-700 font-medium">Stok Gudang Pedagang</p>
+                        <p id="statStokPedagang" class="text-2xl font-bold text-teal-900 mt-1">0 Kg</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Aksi Khusus Peran -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 id="actionTitle" class="text-base font-bold text-slate-800 mb-4 pb-2 border-b">Aksi Pengguna</h2>
+                
+                <!-- Form Petani -->
+                <form id="formPetani" class="space-y-4 hidden" onsubmit="handleTambahStok(event)">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tambah Stok Panen (Kg)</label>
+                            <input type="number" id="inputStokPetani" min="1" required placeholder="100" class="w-full p-2 border rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kualitas Beras</label>
+                            <select id="inputKualitasPetani" class="w-full p-2 border rounded-lg text-sm">
+                                <option value="Super Premium">Super Premium</option>
+                                <option value="Medium Premium">Medium Premium</option>
+                                <option value="Standard">Standard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2 px-4 rounded-lg text-sm">
+                        Update Stok Panen
+                    </button>
+                </form>
+
+                <!-- Form Pedagang -->
+                <div id="formPedagang" class="space-y-3 hidden">
+                    <p class="text-xs text-slate-500">Beli grosir dari Petani dengan harga standar: <b>Rp 12.000 / Kg</b></p>
+                    <div class="flex gap-2">
+                        <input type="number" id="inputBeliPedagang" placeholder="Jumlah Kg" min="1" class="p-2 border rounded-lg text-sm w-full">
+                        <button onclick="handleBeliPedagang()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap">
+                            Beli dari Petani
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Konsumen -->
+                <div id="formKonsumen" class="space-y-3 hidden">
+                    <p class="text-xs text-slate-500">Beli eceran dari Pedagang dengan harga: <b>Rp 14.500 / Kg</b></p>
+                    <div class="flex gap-2">
+                        <input type="number" id="inputBeliKonsumen" placeholder="Kebutuhan Kg" min="1" class="p-2 border rounded-lg text-sm w-full">
+                        <button onclick="handleBeliKonsumen()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap">
+                            Beli Beras
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Transaksi -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b bg-slate-50">
+                    <h2 class="text-sm font-bold text-slate-700">Laporan Transaksi System</h2>
+                </div>
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-100 text-slate-500 uppercase">
+                        <tr>
+                            <th class="p-3">Waktu</th>
+                            <th class="p-3">Jenis Transaksi</th>
+                            <th class="p-3">Jumlah</th>
+                            <th class="p-3">Total Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionTable" class="divide-y">
+                        <tr>
+                            <td colspan="4" class="p-4 text-center text-slate-400">Belum ada transaksi.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT (OOP IMPLEMENTATION) -->
+    <script>
+        // 1. CLASS PARENT: Pengguna
+        class Pengguna {
+            #nama;
+            #alamat;
+            #nomorTelepon;
+            #password;
+
+            constructor(nama, alamat, nomorTelepon, password = "123") {
+                this.#nama = nama;
+                this.#alamat = alamat;
+                this.#nomorTelepon = nomorTelepon;
+                this.#password = password;
+            }
+
+            getNama() { return this.#nama; }
+            
+            // Method Verifikasi Password (Encapsulation)
+            checkPassword(passInput) {
+                return this.#password === passInput;
+            }
+
+            tampilInfo() {
+                return `
+                    <p class="font-bold text-sm text-slate-800">${this.#nama}</p>
+                    <p class="text-xs text-slate-500">${this.#alamat}</p>
+                    <p class="text-xs text-slate-500">${this.#nomorTelepon}</p>
+                `;
+            }
+        }
+
+        // 2. CHILD CLASS: Petani
+        class Petani extends Pengguna {
+            #stokBeras;
+            #kualitasBeras;
+
+            constructor(nama, alamat, nomorTelepon, stokBeras, kualitasBeras) {
+                super(nama, alamat, nomorTelepon);
+                this.#stokBeras = stokBeras;
+                this.#kualitasBeras = kualitasBeras;
+            }
+
+            getStokBeras() { return this.#stokBeras; }
+
+            tambahStok(jumlah, kualitas) {
+                this.#stokBeras += parseInt(jumlah);
+                this.#kualitasBeras = kualitas;
+            }
+
+            kurangiStok(jumlah) {
+                if (this.#stokBeras >= jumlah) {
+                    this.#stokBeras -= jumlah;
+                    return true;
+                }
+                return false;
+            }
+
+            tampilInfo() {
+                return super.tampilInfo() + `
+                    <div class="mt-2 pt-2 border-t text-xs">
+                        <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">🌾 Petani</span>
+                        <p class="mt-1">Stok Panen: <b>${this.#stokBeras} Kg</b></p>
+                        <p>Kualitas: <b>${this.#kualitasBeras}</b></p>
+                    </div>
+                `;
+            }
+        }
+
+        // 3. CHILD CLASS: Pedagang
+        class Pedagang extends Pengguna {
+            #gudang;
+
+            constructor(nama, alamat, nomorTelepon, stokAwal = 0) {
+                super(nama, alamat, nomorTelepon);
+                this.#gudang = stokAwal;
+            }
+
+            getGudangStok() { return this.#gudang; }
+
+            beliBeras(petaniObj, jumlah, harga) {
+                if (petaniObj.kurangiStok(jumlah)) {
+                    this.#gudang += parseInt(jumlah);
+                    return new Transaksi(new Date(), jumlah, jumlah * harga, "Beli Grosir (Petani)");
+                }
+                return null;
+            }
+
+            jualBeras(jumlah, harga) {
+                if (this.#gudang >= jumlah) {
+                    this.#gudang -= jumlah;
+                    return new Transaksi(new Date(), jumlah, jumlah * harga, "Penjualan Eceran");
+                }
+                return null;
+            }
+
+            tampilInfo() {
+                return super.tampilInfo() + `
+                    <div class="mt-2 pt-2 border-t text-xs">
+                        <span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded font-bold">🏪 Pedagang</span>
+                        <p class="mt-1">Stok Gudang: <b>${this.#gudang} Kg</b></p>
+                    </div>
+                `;
+            }
+        }
+
+        // 4. CHILD CLASS: Konsumen
+        class Konsumen extends Pengguna {
+            constructor(nama, alamat, nomorTelepon) {
+                super(nama, alamat, nomorTelepon);
+            }
+
+            tampilInfo() {
+                return super.tampilInfo() + `
+                    <div class="mt-2 pt-2 border-t text-xs">
+                        <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">🛒 Konsumen</span>
+                    </div>
+                `;
+            }
+        }
+
+        // 5. CLASS TRANSAKSI
+        class Transaksi {
+            #tanggal;
+            #jumlah;
+            #harga;
+            #jenis;
+
+            constructor(tanggal, jumlah, harga, jenis) {
+                this.#tanggal = tanggal;
+                this.#jumlah = jumlah;
+                this.#harga = harga;
+                this.#jenis = jenis;
+            }
+
+            getTampilData() {
+                const jam = this.#tanggal.toLocaleTimeString('id-ID');
+                return `
+                    <tr>
+                        <td class="p-3">${jam}</td>
+                        <td class="p-3 font-semibold">${this.#jenis}</td>
+                        <td class="p-3">${this.#jumlah} Kg</td>
+                        <td class="p-3 text-emerald-600 font-bold">Rp ${this.#harga.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        // INSTANSIASI OBJEK Pengguna
+        const dataPetani = new Petani("Pak Ahmad", "Desa Gontor, Ponorogo", "08123456789", 500, "Super Premium");
+        const dataPedagang = new Pedagang("Toko Makmur", "Jl. Raya Siman, Ponorogo", "08987654321", 100);
+        const dataKonsumen = new Konsumen("Budi Santoso", "Kecamatan Babadan", "08512345678");
+
+        const listTransaksi = [];
+        let currentUser = null;
+
+        // AUTH & DASHBOARD CONTROLLER
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById("loginRole").value;
+            const pass = document.getElementById("loginPassword").value;
+
+            let selectedUser = null;
+            if (role === "Petani") selectedUser = dataPetani;
+            else if (role === "Pedagang") selectedUser = dataPedagang;
+            else if (role === "Konsumen") selectedUser = dataKonsumen;
+
+            if (selectedUser && selectedUser.checkPassword(pass)) {
+                currentUser = selectedUser;
+                document.getElementById("loginSection").classList.add("hidden");
+                document.getElementById("dashboardSection").classList.remove("hidden");
+                document.getElementById("dashboardSection").classList.add("flex");
+                
+                loadDashboard(role);
+            } else {
+                alert("Kata sandi salah! Gunakan password default: 123");
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById("loginPassword").value = "";
+            document.getElementById("dashboardSection").classList.add("hidden");
+            document.getElementById("dashboardSection").classList.remove("flex");
+            document.getElementById("loginSection").classList.remove("hidden");
+        }
+
+        function loadDashboard(role) {
+            const profileBox = document.getElementById("profileBox");
+
+            document.getElementById("formPetani").classList.add("hidden");
+            document.getElementById("formPedagang").classList.add("hidden");
+            document.getElementById("formKonsumen").classList.add("hidden");
+
+            profileBox.innerHTML = currentUser.tampilInfo();
+
+            if (role === "Petani") {
+                document.getElementById("formPetani").classList.remove("hidden");
+                document.getElementById("actionTitle").innerText = "Kelola Stok Panen Petani";
+            } else if (role === "Pedagang") {
+                document.getElementById("formPedagang").classList.remove("hidden");
+                document.getElementById("actionTitle").innerText = "Pembelian Grosir dari Petani";
+            } else if (role === "Konsumen") {
+                document.getElementById("formKonsumen").classList.remove("hidden");
+                document.getElementById("actionTitle").innerText = "Pembelian Beras Eceran";
+            }
+
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById("statStokPetani").innerText = `${dataPetani.getStokBeras()} Kg`;
+            document.getElementById("statStokPedagang").innerText = `${dataPedagang.getGudangStok()} Kg`;
+        }
+
+        function handleTambahStok(e) {
+            e.preventDefault();
+            const jumlah = document.getElementById("inputStokPetani").value;
+            const kualitas = document.getElementById("inputKualitasPetani").value;
+            dataPetani.tambahStok(jumlah, kualitas);
+            document.getElementById("inputStokPetani").value = "";
+            loadDashboard("Petani");
+        }
+
+        function handleBeliPedagang() {
+            const jumlah = parseInt(document.getElementById("inputBeliPedagang").value);
+            if (!jumlah) return;
+
+            const tx = dataPedagang.beliBeras(dataPetani, jumlah, 12000);
+            if (tx) {
+                listTransaksi.push(tx);
+                renderTable();
+                document.getElementById("inputBeliPedagang").value = "";
+            } else {
+                alert("Stok petani tidak mencukupi!");
+            }
+            loadDashboard("Pedagang");
+        }
+
+        function handleBeliKonsumen() {
+            const jumlah = parseInt(document.getElementById("inputBeliKonsumen").value);
+            if (!jumlah) return;
+
+            const tx = dataPedagang.jualBeras(jumlah, 14500);
+            if (tx) {
+                listTransaksi.push(tx);
+                renderTable();
+                document.getElementById("inputBeliKonsumen").value = "";
+            } else {
+                alert("Stok pedagang tidak mencukupi!");
+            }
+            loadDashboard("Konsumen");
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("transactionTable");
+            tbody.innerHTML = listTransaksi.map(t => t.getTampilData()).reverse().join('');
+        }
+    </script>
+</body>
+</html>
